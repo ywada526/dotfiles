@@ -51,7 +51,6 @@ npm "@aikidosec/safe-chain"
 
 cask "1password"
 cask "1password-cli"
-cask "caffeine"
 cask "claude"
 cask "claude-code"
 cask "cleanshot"
@@ -81,3 +80,4 @@ cask "zed"
 cask "zoom"
 
 mas "Amazon Kindle", id: 302584613
+mas "Amphetamine", id: 937984704
