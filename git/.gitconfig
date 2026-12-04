@@ -26,3 +26,6 @@
 	insteadOf = git@github.com:
 	insteadOf = ssh://git@github.com/
 	insteadOf = git+ssh://git@github.com/
+# Machine-local overrides (from dotfiles.local); must stay last so it wins.
+[include]
+	path = ~/.gitconfig.local
