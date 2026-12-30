@@ -22,7 +22,7 @@ specifics.
 
 `~/.npmrc` is the one entry that is not symlinked. Private registries keep
 their auth tokens there (`//npm.pkg.github.com/:_authToken=...`) and this
-repo is public, so only a template is tracked. `install.sh` copies it on a
+repo is public, so only a template is tracked. mise copies it on a
 fresh machine and never overwrites an existing file; token lines are appended
 locally and stay out of version control.
 

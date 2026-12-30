@@ -6,10 +6,10 @@ Declared in [`mise.toml`](mise.toml). Run from the repository root:
 mise bootstrap --only macos-defaults
 ```
 
-`--only macos-defaults` is what runs the `post-defaults` hook, which handles the
-two things the declarative section can't: the `defaults -currentHost` write, and
-flushing cfprefsd before restarting Dock and Finder. `mise bootstrap macos
-defaults apply` writes the defaults but skips hooks.
+`--only macos-defaults` is what runs the `post-defaults` hook, which handles what
+the declarative section can't: flushing cfprefsd before restarting Dock and
+Finder, and disabling rcd. `mise bootstrap macos defaults apply` writes the
+defaults but skips hooks.
 
 To see drift against the current machine without changing anything:
 

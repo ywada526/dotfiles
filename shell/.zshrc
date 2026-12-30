@@ -30,12 +30,28 @@ else
   compinit
 fi
 
-(( $+commands[sheldon] )) && eval "$(sheldon source)"
+# Plugins are cloned by `mise bootstrap repos apply` (see mise.toml).
+() {
+  local f
+  for f in \
+    zsh-defer/zsh-defer.plugin.zsh \
+    dracula/dracula.zsh-theme \
+    zsh-autosuggestions/zsh-autosuggestions.zsh \
+    zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  do
+    [[ -r ~/.local/share/zsh/plugins/$f ]] && . ~/.local/share/zsh/plugins/$f
+  done
+}
+
+# Dracula prompt overrides; must come after the theme is sourced.
+ZSH_THEME_GIT_PROMPT_PREFIX="%F{default}("
+PROMPT='%(1V:%F{yellow}:%(?:%F{green}:%F{red}))%B%# %F{default}%c $DRACULA_GIT_STATUS'
+
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 (( $+commands[tirith] )) && eval "$(tirith init --shell zsh)"
 
-# zsh-defer is provided by sheldon; defer non-prompt-critical inits so the
-# first prompt appears immediately and these load shortly after.
+# Defer non-prompt-critical inits so the first prompt appears immediately and
+# these load shortly after.
 if (( $+functions[zsh-defer] )); then
   (( $+commands[fzf] ))      && zsh-defer eval 'source <(fzf --zsh)'
   (( $+commands[carapace] )) && zsh-defer eval 'source <(carapace _carapace zsh)'

@@ -2,11 +2,20 @@
 # (e.g. `mise bootstrap macos defaults apply`). Every section converges:
 # `mise bootstrap status` reports drift without changing anything.
 
+min_version = "2026.12.21"
+
+# Zsh plugins, sourced by shell/.zshrc. Pinned to commits; bump `ref` to update.
+[bootstrap.repos]
+"~/.local/share/zsh/plugins/zsh-defer" = { url = "https://github.com/romkatv/zsh-defer.git", ref = "53a26e287fbbe2dcebb3aa1801546c6de32416fa" }
+"~/.local/share/zsh/plugins/dracula" = { url = "https://github.com/dracula/zsh.git", ref = "75ea3f5e1055291caf56b4aea6a5d58d00541c41" }
+"~/.local/share/zsh/plugins/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git", ref = "85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5" }
+"~/.local/share/zsh/plugins/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git", ref = "5eb677bb0fa9a3e60f0eff031dc13926e093df92" }
+
 # Symlinks into $HOME and ~/.config, keyed by target. Sources are relative to
 # this file. Intermediate directories are created as needed. `symlink` is the
 # default mode; a directory source gets one link for the whole directory.
-# `~/.npmrc` is deliberately absent: it carries private-registry auth tokens, so
-# install.sh seeds it from pkg/.npmrc.template instead of linking it here.
+# `~/.npmrc` is copied once and never overwritten: private registries put their
+# auth tokens there, and this repo is public.
 [dotfiles]
 "~/.Brewfile" = "homebrew/.Brewfile"
 "~/.bunfig.toml" = "pkg/.bunfig.toml"
@@ -17,69 +26,75 @@
 "~/.config/mise/config.toml" = "mise/.mise.toml"
 "~/.config/pip/pip.conf" = "pkg/pip.conf"
 "~/.config/pnpm/config.yaml" = "pkg/pnpm-config.yaml"
-"~/.config/sheldon/plugins.toml" = "shell/plugins.toml"
 "~/.config/uv/uv.toml" = "pkg/uv.toml"
 "~/.config/zsh/completions" = "shell/completions"
 "~/.gemrc" = "pkg/.gemrc"
 "~/.gitconfig" = "git/.gitconfig"
 "~/.gitignore_global" = "git/.gitignore_global"
+"~/.npmrc" = { source = "pkg/.npmrc.template", mode = "copy", permissions = "0600", create_if_missing = true }
 "~/.tmux.conf" = "tmux/.tmux.conf"
 "~/.vimrc" = "vim/.vimrc"
 "~/.zprofile" = "shell/.zprofile"
 "~/.zshrc" = "shell/.zshrc"
 
-[bootstrap.macos.trackpad]
+[bootstrap.user]
+login_shell = "/bin/zsh"
+
+[bootstrap.settings.macos.trackpad]
 tap_to_click = true
 # May require logout/reboot to take effect.
 three_finger_drag = true
 
-[bootstrap.macos.keyboard]
+[bootstrap.settings.macos.keyboard]
 key_repeat = 2
 initial_key_repeat = 15
 # Prefer key repeat over the accent popup.
 press_and_hold = false
+# Use F1-F12 as standard function keys; hold fn for brightness/media actions.
+fn_state = true
 
-[bootstrap.macos.finder]
+[bootstrap.settings.macos.finder]
 show_all_files = true
 show_pathbar = true
 preferred_view_style = "list"
 
-[bootstrap.macos.dock]
+[bootstrap.settings.macos.dock]
 autohide = true
+# Effectively stops the Dock from re-appearing on hover.
+autohide_delay = 1000.0
+autohide_time_modifier = 0.0
 
 # Preferences with no friendly-section equivalent.
 
-[bootstrap.macos.defaults.NSGlobalDomain]
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
 "com.apple.mouse.tapBehavior" = 1
 # Tracking speed; 3.0 is the maximum the UI slider offers.
 "com.apple.trackpad.scaling" = 3.0
 # Full keyboard navigation: Tab moves focus between all controls.
 AppleKeyboardUIMode = 3
-# Use F1-F12 as standard function keys; hold fn for brightness/media actions.
-"com.apple.keyboard.fnState" = true
 NSAutomaticWindowAnimationsEnabled = false
 NSWindowResizeTime = 0.001
 
 # Click pressure: 0 = Light, 1 = Medium, 2 = Firm.
-[bootstrap.macos.defaults."com.apple.AppleMultitouchTrackpad"]
+[bootstrap.settings.macos.defaults."com.apple.AppleMultitouchTrackpad"]
 FirstClickThreshold = 0
 SecondClickThreshold = 0
 
-[bootstrap.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+[bootstrap.settings.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
 FirstClickThreshold = 0
 SecondClickThreshold = 0
 
-# Effectively stops the Dock from re-appearing on hover.
-[bootstrap.macos.defaults."com.apple.dock"]
-autohide-delay = 1000.0
-autohide-time-modifier = 0.0
+# Per-host counterpart of the tapBehavior entry above.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.tapBehavior"
+host = "current"
+value = 1
 
 [bootstrap.hooks]
-# mise does not support `defaults -currentHost`, and deliberately never kills
-# applications itself. cfprefsd must be flushed or it writes stale plist values
-# back over these changes at logout.
+# mise deliberately never kills applications itself. cfprefsd must
+# be flushed or it writes stale plist values back over these changes at logout.
 post-defaults = [
-  "defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1",
   "killall cfprefsd Dock Finder >/dev/null 2>&1 || true",
   # Stop rcd from launching Music.app on media-key events (e.g. AirPods
   # disconnect). Re-enable with `launchctl enable gui/$UID/com.apple.rcd`.

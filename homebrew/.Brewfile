@@ -33,7 +33,6 @@ brew "rclone"
 brew "redis"
 brew "ripgrep"
 brew "delphinus/sfmono-square/sfmono-square", trusted: true
-brew "sheldon"
 brew "shellcheck"
 brew "skills"
 brew "stern"
