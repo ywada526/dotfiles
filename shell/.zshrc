@@ -55,7 +55,7 @@ PROMPT='%(1V:%F{yellow}:%(?:%F{green}:%F{red}))%B%# %F{default}%c $DRACULA_GIT_S
 if (( $+functions[zsh-defer] )); then
   (( $+commands[fzf] ))      && zsh-defer eval 'source <(fzf --zsh)'
   (( $+commands[carapace] )) && zsh-defer eval 'source <(carapace _carapace zsh)'
-  (( $+commands[mise] ))     && zsh-defer eval '$(mise activate zsh)'
+  (( $+commands[mise] ))     && zsh-defer eval 'eval "$(mise activate zsh)"'
 fi
 
 . ~/dotfiles/shell/aliases.zsh
